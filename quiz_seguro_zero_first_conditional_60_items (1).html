@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Zero & First Conditional — Secure Quiz (Sequential 14)</title>
+<style>
+  :root{
+    --bg:#0a1a3a;          /* deep blue background */
+    --card:#0f224e;        /* darker blue card */
+    --muted:#e5e7eb;       /* light gray for subtle text */
+    --text:#ffffff;        /* PURE WHITE text everywhere */
+    --accent:#22d3ee;      /* cyan-400 */
+    --accent2:#38bdf8;     /* sky-400 */
+    --danger:#ef4444;      /* red-500 */
+    --success:#22c55e;     /* green-500 */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 600px at 10% -10%, #0c2f7a 0%, transparent 60%),
+      radial-gradient(900px 450px at 110% 10%, #133b8a 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    font-size: 13px; /* fixed for projector legibility */
+    line-height:1.6;
+  }
+  .container{max-width:1100px;margin:0 auto;padding:24px}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+        border:1px solid rgba(255,255,255,0.20); border-radius:18px; padding:20px; backdrop-filter: blur(6px);
+        box-shadow:0 10px 30px rgba(0,0,0,0.45)}
+  h1,h2{margin:0 0 10px; color:var(--text)}
+  .muted{color:var(--muted)}
+  .grid{display:grid; gap:16px}
+  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+  .badge{padding:6px 10px; border-radius:10px; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.28); color:var(--text)}
+  .tag{font-size:.9em; color:var(--text); background: linear-gradient(135deg, rgba(34,211,238,.25), rgba(56,189,248,.25)); padding:2px 10px; border-radius:10px; font-weight:800; border:1px solid rgba(255,255,255,.30)}
+  .btn{appearance:none; border:1px solid rgba(255,255,255,0.28); color:var(--text); background:rgba(255,255,255,0.08);
+       padding:12px 18px; border-radius:12px; cursor:pointer; font-weight:700; transition: .2s transform, .2s background, .2s border}
+  .btn:hover{transform: translateY(-1px); border-color:var(--accent2)}
+  .btn.primary{background:linear-gradient(135deg, var(--accent), var(--accent2)); color:#ffffff; border-color:transparent}
+  .btn.danger{background:linear-gradient(135deg, #fb7185, #ef4444); color:#ffffff; border-color:transparent}
+  .option{display:block; width:100%; text-align:left; border:1px solid rgba(255,255,255,0.28); background:rgba(255,255,255,0.08);
+          padding:12px 14px; border-radius:12px; cursor:pointer; transition:.15s border, .15s background; color:var(--text)}
+  .option:hover{border-color:var(--accent2)}
+  .option.selected{outline:2px solid rgba(56,189,248,.5)}
+  .option.correct{border-color:rgba(34,197,94,.95); box-shadow:0 0 0 2px rgba(34,197,94,.45) inset}
+  .option.wrong{border-color:rgba(239,68,68,.95); box-shadow:0 0 0 2px rgba(239,68,68,.45) inset}
+  .q-card{padding:16px; border-radius:16px; border:1px solid rgba(255,255,255,0.24); background:rgba(255,255,255,0.06); color:var(--text)}
+  .q-stem{font-weight:800; color:var(--text)}
+  .spacer{height:10px}
+  .timer{font-variant-numeric: tabular-nums; font-weight:900; color:var(--text)}
+  .chips{display:flex; gap:10px; flex-wrap:wrap}
+  .chip{border:1px solid rgba(255,255,255,.28); padding:8px 10px; border-radius:10px; cursor:pointer; background:rgba(255,255,255,.10); color:var(--text)}
+  .chip.used{opacity:.35; pointer-events:none}
+  .slot{min-height:48px; align-items:center; display:flex; gap:8px; flex-wrap:wrap; padding:10px; border-radius:12px; border:1px dashed rgba(255,255,255,.38); color:var(--text)}
+  .slot .chip{background:rgba(34,211,238,.18)}
+  .notice{padding:12px 14px; border-radius:12px; background:rgba(34,211,238,.14); border:1px solid rgba(34,211,238,.38); color:var(--text)}
+  .overlay{position:fixed; inset:0; background:rgba(0,10,30,.9); color:var(--text); display:none; align-items:center; justify-content:center; text-align:center; padding:30px; z-index:9999}
+  .overlay.show{display:flex}
+  .kbd{border:1px solid rgba(255,255,255,.40); padding:1px 6px; border-radius:6px; background:rgba(255,255,255,.14); font-weight:800; color:var(--text)}
+</style>
+</head>
+<body>
+<div id="securityOverlay" class="overlay" role="alert" aria-live="assertive">
+  <div class="card" style="max-width:680px">
+    <h2>🔒 Security triggered</h2>
+    <p>Unallowed action detected (tab change, <span class="kbd">F12</span>, <span class="kbd">Ctrl+P</span>, screenshot attempt). The quiz will reset for integrity.</p>
+    <div class="spacer"></div>
+    <button class="btn danger" onclick="hardReset()">Reset now</button>
+  </div>
+</div>
+
+<div class="container">
+  <header class="row" style="justify-content:space-between; align-items:flex-start">
+    <div>
+      <h1>Zero & First Conditional — Secure Quiz</h1>
+      <div class="row">
+        <span class="badge">Target: <strong id="qTotal">14</strong></span>
+        <span class="badge">Mode: <span class="tag">A2</span></span>
+        <span class="badge">Font ≥ 13px</span>
+      </div>
+    </div>
+    <div class="row">
+      <div class="badge">Time per question <span id="timer" class="timer">04:00</span></div>
+      <div class="badge">Progress <span id="progressText">0/14</span></div>
+    </div>
+  </header>
+
+  <div class="spacer"></div>
+
+  <!-- Lobby -->
+  <section id="lobby" class="card" aria-label="Lobby">
+    <h2>👋 Welcome</h2>
+    <p class="muted">Press <strong>Start</strong> to begin. If a restricted action is detected, the quiz will return to this lobby.</p>
+    <div class="spacer"></div>
+    <button class="btn primary" style="width:100%; font-size:1.2rem" onclick="startQuiz()">Start</button>
+  </section>
+
+  <!-- Sequential UI -->
+  <section id="ui" class="grid" style="display:none" aria-label="Assessment">
+    <div class="card">
+      <h2>Sequential mode — 14 random questions</h2>
+      <p class="muted">One question at a time. Tap <em>Check</em> for feedback, then <em>Next</em>.</p>
+      <div id="qArea" class="grid" style="max-width:900px; width:100%; margin-inline:auto; gap:14px;"></div>
+    </div>
+
+    <div class="card row" style="justify-content:space-between">
+      <div>
+        <span class="badge">Question <strong id="qIndex">1</strong>/<strong id="qTotal2">14</strong></span>
+        <span class="badge">Correct: <strong id="scoreOK">0</strong></span>
+        <span class="badge">Incorrect: <strong id="scoreKO">0</strong></span>
+      </div>
+      <div class="row">
+        <button class="btn" onclick="scrollTo(0,0)">↑ Top</button>
+        <button class="btn danger" onclick="hardReset()">Restart</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="results" class="card" style="display:none">
+    <h2>✅ Results</h2>
+    <div class="row">
+      <span class="badge">Score: <strong id="finalScore">0 / 14</strong></span>
+      <span class="badge">Correct/Incorrect: <strong id="finalA">0</strong>/<strong id="finalB">0</strong></span>
+      <span class="badge">Per-question time: <strong id="finalTime">04:00</strong></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="notice">Final grade (0.0 – 5.0): <strong id="grade"></strong></div>
+    <div class="spacer"></div>
+    <div class="row">
+      <button class="btn primary" onclick="hardReset()">Back to lobby</button>
+    </div>
+  </section>
+</div>
+
+<script>
+// =====================
+// 1) QUESTION BANKS (60)
+// =====================
+const MCQ = [
+  { stem: "If it ___, we ___ at home.", options:["will rain; stay","is raining; will stays","rains; will stay","rained; will stay"], correct:2 },
+  { stem: "When water ___, it ___ to steam.", options:["will boil; will turn","is boiling; turns","boiled; turn","boils; turns"], correct:3 },
+  { stem: "If she ___ now, I ___ the door.", options:["will call; open","calls; will open","is calling; opens","called; will open"], correct:1 },
+  { stem: "If you ___ too much sugar, you ___ tired.", options:["eat; will feel","will eat; feel","eats; will feels","ate; will feel"], correct:0 },
+  { stem: "When the sun ___, the sky ___ dark.", options:["will set; will get","is setting; get","sets; gets","set; getting"], correct:2 },
+  { stem: "If we ___ early, we ___ to the gym.", options:["finished; go","will finish; are going","finish; will goes","finish; will go"], correct:3 },
+  { stem: "If the shop ___ open, I ___ some bread.", options:["is; will buy","will be; buy","was; will buy","is; buying"], correct:0 },
+  { stem: "When ice ___ heat, it ___ .", options:["gets; melts","meets; will melt","will get; melting","getting; melt"], correct:0 },
+  { stem: "If they ___ the rules, they ___ a fine.", options:["won’t follow; get","don’t follow; will get","didn’t follow; will get","follow; will got"], correct:1 },
+  { stem: "When students ___ late, the class ___ without them.", options:["are; starts","will be; will start","is; start","were; starting"], correct:0 },
+  { stem: "If I ___ my keys, I ___ you.", options:["find; will text","will find; text","found; will text","am finding; texts"], correct:0 },
+  { stem: "When people ___ hungry, they ___ food.", options:["will be; will want","were; wanting","are; will wanted","are; want"], correct:3 },
+  { stem:"If you study, you ___ the test.", options:["pass","passing","will pass","will passing"], correct:2 },
+  { stem:"If they are late, we ___ without them.", options:["will start","starting","start","will started"], correct:0 },
+  { stem:"When water reaches 0°C, it ___ .", options:["is freezing","will freeze","froze","freezes"], correct:3 },
+  { stem:"If I don’t eat breakfast, I ___ hungry later.", options:["was","will be","be","am"], correct:1 },
+  { stem:"When it rains, the ground ___ wet.", options:["will get","gets","got","is getting"], correct:1 },
+  { stem:"If the weather is good, we ___ a picnic.", options:["will have","has","having","will having"], correct:0 },
+  { stem:"If you don’t hurry, you ___ the bus.", options:["are miss","miss","will missed","will miss"], correct:3 },
+  { stem:"When people exercise, they ___ stronger.", options:["become","becoming","became","will become"], correct:0 },
+  { stem:"If my friend comes, we ___ a movie together.", options:["will watched","watch","will watch","watches"], correct:2 },
+  { stem:"When plants don’t get water, they ___ .", options:["die","are dying","will die","died"], correct:0 },
+  { stem:"If you feel sick, you ___ a doctor.", options:["calls","calling","will call","will called"], correct:2 },
+  { stem:"When the bell rings, students ___ the room.", options:["will leaving","leave","left","leaves"], correct:1 },
+  { stem:"If we finish the project today, we ___ tomorrow.", options:["resting","will rest","will resting","rest"], correct:1 },
+  { stem:"When you heat soup, it ___ .", options:["gets hot","will get hot","getting hot","got hot"], correct:0 },
+  { stem:"If the roads are icy, drivers ___ slowly.", options:["drives","driving","will drive","will drove"], correct:2 },
+  { stem:"When babies are tired, they ___ .", options:["sleep","sleeping","will sleep","sleeps"], correct:0 },
+  { stem:"If I see a good sale, I ___ the shoes.", options:["buying","will bought","will buy","buy"], correct:2 },
+  { stem:"When you mix blue and yellow, you ___ green.", options:["get","will get","getting","got"], correct:0 },
+];
+
+function mkOrder(solution){
+  const sol = solution.trim();
+  return { tokens: sol.replace(/[.]/g,'').split(/\s+/), solution: sol.endsWith('.')?sol:sol+'.' };
+}
+const ORDEN = [
+  mkOrder('The streets get wet when it rains.'),
+  mkOrder('If people don’t sleep, they feel tired.'),
+  mkOrder('When water boils, it turns to steam.'),
+  mkOrder('If you press this button, the TV turns on.'),
+  mkOrder('When I drink coffee, I can’t sleep.'),
+  mkOrder('If plants don’t get sunlight, they die.'),
+  mkOrder('When the bell rings, students leave the class.'),
+  mkOrder('If you mix red and white, you get pink.'),
+  mkOrder('When children eat too much sugar, they feel sick.'),
+  mkOrder('If water freezes, it becomes ice.'),
+  mkOrder('When dogs hear a noise, they bark.'),
+  mkOrder('If you don’t water the garden, the flowers die.'),
+  mkOrder('When the sun sets, the sky gets dark.'),
+  mkOrder('If food is fresh, it tastes good.'),
+  mkOrder('When it is hot, people drink more water.'),
+  mkOrder('If I finish early, I will call you.'),
+  mkOrder('If it rains, we will stay at home.'),
+  mkOrder('If you study, you will pass the exam.'),
+  mkOrder('If they are late, we will start without them.'),
+  mkOrder('If I feel tired, I will take a nap.'),
+  mkOrder('If the store is open, I will buy milk.'),
+  mkOrder('If you don’t hurry, you will miss the bus.'),
+  mkOrder('If we finish the work, we will go to the gym.'),
+  mkOrder('If she calls, I will answer.'),
+  mkOrder('If I see a discount, I will buy the shoes.'),
+  mkOrder('If the weather is good, we will have a picnic.'),
+  mkOrder('If you need help, I will help you.'),
+  mkOrder('If he doesn’t eat, he will be hungry.'),
+  mkOrder('If we leave now, we will catch the train.'),
+  mkOrder('If they save money, they will travel in July.'),
+];
+
+// =====================
+// 2) PARAMS & STATE
+// =====================
+const TARGET_COUNT = 14;         // select 20 at start
+const TIME_PER_Q = 4 * 60;       // 4 minutes per question
+
+let state = {
+  started:false,
+  pool:[],          // selected questions (mixed types)
+  idx:0,            // current index
+  total:0,          // actual selected length
+  timeLeft:TIME_PER_Q,
+  tick:null,
+  scoreOK:0, scoreKO:0,
+  answered:false,
+};
+
+// =====================
+// 3) UTILS
+// =====================
+const $ = s => document.querySelector(s);
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function fmtTime(t){ const m=Math.floor(t/60).toString().padStart(2,'0'); const s=(t%60).toString().padStart(2,'0'); return `${m}:${s}`; }
+function normalizeSentence(s){
+  const base = (s||'').replace(/\s+/g,' ').replace(/\s*([.,;:!?])\s*/g,'$1').trim();
+  const capped = base.replace(/^([a-z])/, (m)=>m.toUpperCase());
+  return capped + (/[.!?]$/.test(capped)?'':'.');
+}
+function buildUnifiedPool(){
+  const a = MCQ.map(q=>({ type:'mcq', stem:q.stem, options:q.options, correct:q.correct }));
+  const b = ORDEN.map(q=>({ type:'ord', tokens:q.tokens, solution:q.solution }));
+  return a.concat(b);
+}
+function pickRandom(pool, n){ return shuffle(pool).slice(0, Math.min(n, pool.length)); }
+
+// =====================
+// 4) FLOW
+// =====================
+function startQuiz(){
+  const unified = buildUnifiedPool();
+  if(!unified.length){ alert('Question bank not available.'); return; }
+  state.started = true;
+  state.pool = pickRandom(unified, TARGET_COUNT);
+  state.total = state.pool.length;
+  state.idx = 0; state.scoreOK=0; state.scoreKO=0; state.answered=false;
+  $('#qTotal').textContent = state.total; $('#qTotal2').textContent = state.total;
+  $('#progressText').textContent = `0/${state.total}`;
+  $('#scoreOK').textContent='0'; $('#scoreKO').textContent='0';
+  $('#lobby').style.display='none'; $('#ui').style.display='grid'; $('#results').style.display='none';
+  renderCurrent();
+}
+
+function renderCurrent(){
+  clearInterval(state.tick);
+  state.timeLeft = TIME_PER_Q; state.answered=false;
+  $('#timer').textContent = fmtTime(state.timeLeft);
+  $('#qIndex').textContent = state.idx + 1;
+  $('#progressText').textContent = `${state.idx}/${state.total}`;
+
+  const qArea = $('#qArea'); qArea.innerHTML = '';
+  const q = state.pool[state.idx];
+  if(!q){ finishNow(); return; }
+
+  const card = document.createElement('div'); card.className='q-card';
+  const head = document.createElement('div'); head.className='row'; head.innerHTML = `<span class="badge">${q.type==='mcq'?'Multiple Choice':'Order the words'}</span>`;
+  const stem = document.createElement('div'); stem.className='q-stem'; stem.style.marginTop='6px'; stem.textContent = q.type==='mcq' ? q.stem : 'Tap the blocks in the correct order to form the sentence.';
+  const zone = document.createElement('div');
+  const feedback = document.createElement('div'); feedback.className='spacer';
+  const rowBtn = document.createElement('div'); rowBtn.className='row';
+  const btnCheck = document.createElement('button'); btnCheck.className='btn'; btnCheck.textContent='Check'; btnCheck.disabled=true;
+  const btnNext = document.createElement('button'); btnNext.className='btn primary'; btnNext.textContent='Next'; btnNext.style.display='none';
+
+  if(q.type==='mcq'){
+    const map = q.options.map((opt,ix)=>({opt,ix}));
+    const mixed = shuffle(map);
+    mixed.forEach(({opt,ix},k)=>{
+      const b=document.createElement('button'); b.className='option'; b.textContent = String.fromCharCode(65+k)+") "+opt; b.setAttribute('data-ix', ix);
+      b.onclick = ()=>{ if(state.answered) return; [...zone.querySelectorAll('.option')].forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); btnCheck.disabled=false; };
+      zone.appendChild(b);
+    });
+    btnCheck.onclick = ()=>{
+      if(state.answered) return;
+      const selected = zone.querySelector('.option.selected'); if(!selected) return;
+      const chosen = parseInt(selected.getAttribute('data-ix'),10);
+      const ok = chosen===q.correct; selected.classList.add(ok?'correct':'wrong');
+      if(ok){ state.scoreOK++; } else { state.scoreKO++; }
+      afterChecked(ok);
+    };
+  } else {
+    const slot = document.createElement('div'); slot.className='slot';
+    const chips = document.createElement('div'); chips.className='chips';
+    let built=[]; const tokens = shuffle(q.tokens);
+    tokens.forEach(tok=>{ const chip=document.createElement('button'); chip.className='chip'; chip.textContent=tok; chip.onclick=()=>{ if(state.answered) return; chip.classList.add('used'); const s=document.createElement('span'); s.className='chip'; s.textContent=tok; slot.appendChild(s); built.push(tok); btnCheck.disabled=false; }; chips.appendChild(chip); });
+    const controls = document.createElement('div'); controls.className='row'; controls.style.marginTop='8px';
+    const btnUndo=document.createElement('button'); btnUndo.className='btn'; btnUndo.textContent='Undo last';
+    const btnReset=document.createElement('button'); btnReset.className='btn'; btnReset.textContent='Reset';
+    btnUndo.onclick=()=>{ if(state.answered) return; if(slot.lastChild){ slot.removeChild(slot.lastChild); built.pop(); const used=[...chips.querySelectorAll('.chip.used')]; if(used.length){ used[used.length-1].classList.remove('used'); } if(!built.length) btnCheck.disabled=true; } };
+    btnReset.onclick=()=>{ if(state.answered) return; built=[]; slot.innerHTML=''; [...chips.children].forEach(c=>c.classList.remove('used')); btnCheck.disabled=true; };
+    btnCheck.onclick = ()=>{ if(state.answered) return; const sentence = normalizeSentence(built.join(' ')); const target = normalizeSentence(q.solution); const ok = sentence && sentence===target; if(ok){ state.scoreOK++; slot.style.borderColor='rgba(34,197,94,.95)'; slot.style.boxShadow='0 0 0 2px rgba(34,197,94,.45) inset'; } else { state.scoreKO++; slot.style.borderColor='rgba(239,68,68,.95)'; slot.style.boxShadow='0 0 0 2px rgba(239,68,68,.45) inset'; } afterChecked(ok); };
+    controls.append(btnUndo, btnReset);
+    zone.append(slot, chips, controls);
+  }
+
+  function afterChecked(ok){
+    state.answered=true; updateScore();
+    feedback.innerHTML = ok ? '<div class="notice">✅ Correct</div>' : '<div class="notice" style="border-color:rgba(239,68,68,.45); background:rgba(239,68,68,.14)">❌ Incorrect</div>';
+    btnNext.style.display='inline-block'; btnCheck.disabled=true; clearInterval(state.tick);
+  }
+
+  btnNext.onclick = ()=>{ nextQuestion(); };
+  rowBtn.append(btnCheck, btnNext);
+  card.append(head, stem, zone, feedback, rowBtn);
+  qArea.appendChild(card);
+
+  startQuestionTimer();
+}
+
+function startQuestionTimer(){
+  clearInterval(state.tick);
+  $('#timer').textContent = fmtTime(state.timeLeft);
+  state.tick = setInterval(()=>{
+    state.timeLeft--; $('#timer').textContent = fmtTime(state.timeLeft);
+    if(state.timeLeft<=0){ clearInterval(state.tick); if(!state.answered){ state.scoreKO++; state.answered=true; updateScore(); } nextQuestion(); }
+  },1000);
+}
+function nextQuestion(){
+  $('#progressText').textContent = `${state.idx+1}/${state.total}`;
+  state.idx++;
+  if(state.idx>=state.total){ finishNow(); } else { renderCurrent(); }
+}
+function updateScore(){ $('#scoreOK').textContent=state.scoreOK; $('#scoreKO').textContent=state.scoreKO; }
+
+function finishNow(){
+  clearInterval(state.tick);
+  const total = state.total; const ok = state.scoreOK; const ko = state.scoreKO;
+  const grade5 = (ok/total)*5; const gradeStr = grade5.toFixed(1);
+  $('#finalScore').textContent = `${ok} / ${total}`;
+  $('#finalA').textContent = `${ok}`;
+  $('#finalB').textContent = `${ko}`;
+  $('#finalTime').textContent = fmtTime(TIME_PER_Q);
+  document.getElementById('grade').textContent = gradeStr;
+  $('#ui').style.display='none'; $('#results').style.display='block';
+  $('#progressText').textContent = `${total}/${total}`; scrollTo(0,0);
+}
+
+function hardReset(){
+  clearInterval(state.tick);
+  state = { started:false, pool:[], idx:0, total:0, timeLeft:TIME_PER_Q, tick:null, scoreOK:0, scoreKO:0, answered:false };
+  $('#timer').textContent = fmtTime(TIME_PER_Q);
+  $('#progressText').textContent = `0/14`;
+  $('#scoreOK').textContent='0'; $('#scoreKO').textContent='0';
+  $('#ui').style.display='none'; $('#results').style.display='none'; $('#lobby').style.display='block';
+  $('#securityOverlay').classList.remove('show'); scrollTo(0,0);
+}
+
+// =====================
+// 5) SECURITY (anti-cheat)
+// =====================
+window.addEventListener('keydown',(e)=>{ const k = e.key.toLowerCase(); if((e.ctrlKey||e.metaKey) && ['s','p','c','x','v'].includes(k)) { e.preventDefault(); triggerSecurity(); } if(['f12','printscreen'].includes(k)) { e.preventDefault(); triggerSecurity(); try{navigator.clipboard.writeText('Screenshot blocked');}catch(_){} } });
+window.addEventListener('contextmenu', (e)=>{ e.preventDefault(); triggerSecurity(); });
+window.addEventListener('visibilitychange', ()=>{ if(document.hidden && state.started){ triggerSecurity(); } });
+function triggerSecurity(){ if(!state.started) return; document.getElementById('securityOverlay').classList.add('show'); setTimeout(()=>{ hardReset(); }, 1500); }
+
+// =====================
+// 6) INIT + TESTS
+// =====================
+window.addEventListener('load', ()=>{
+  document.documentElement.style.scrollBehavior='smooth';
+  document.getElementById('timer').textContent = fmtTime(TIME_PER_Q);
+  document.getElementById('qTotal').textContent = TARGET_COUNT;
+  document.getElementById('qTotal2').textContent = TARGET_COUNT;
+  // smoke tests (existing)
+  console.assert(Array.isArray(MCQ) && MCQ.length===30, 'MCQ must have 30');
+  console.assert(Array.isArray(ORDEN) && ORDEN.length===30, 'ORDEN must have 30');
+  // extra tests (added)
+  const unified = buildUnifiedPool();
+  console.assert(Array.isArray(unified) && unified.length===60, 'Unified pool should have 60 items');
+  const sample = pickRandom(unified, TARGET_COUNT);
+  console.assert(sample.length===Math.min(TARGET_COUNT, unified.length), 'Sample size should equal TARGET_COUNT');
+  console.assert(sample.every(q=>q && (q.type==='mcq' || q.type==='ord')), 'Every sampled item must be mcq or ord');
+});
+</script>
+</body>
+</html>
